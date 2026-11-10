@@ -72,113 +72,72 @@ link_directory_contents() {
     shopt -u nullglob
 }
 
-filter_available_packages() {
-    local available_packages=()
-    local missing_packages=()
-    local package
+install_gitconfig() {
+    local ps_script="$DOTFILES_DIR/git/bootstrap_gitconfig.ps1"
+    echo "Configuring git..."
 
-    for package in "$@"; do
-        if apt-cache show "$package" >/dev/null 2>&1; then
-            available_packages+=("$package")
-        else
-            missing_packages+=("$package")
-        fi
-    done
+    if command -v pwsh >/dev/null 2>&1; then
+        echo "Running bootstrap_gitconfig.ps1 with pwsh..."
+        pwsh -NoProfile -File "$ps_script" -Platform WSL
+    elif command -v python3 >/dev/null 2>&1; then
+        echo "pwsh not found; generating git config with python3..."
+        python3 - "$DOTFILES_DIR/git/config-settings.csv" "$HOME" << 'EOF'
+import csv
+import os
+import subprocess
+import sys
 
-    FILTERED_PACKAGES=("${available_packages[@]}")
-    MISSING_PACKAGES=("${missing_packages[@]}")
-}
+csv_path = sys.argv[1]
+home = sys.argv[2]
+target = os.path.join(home, ".config", "git", "generated.gitconfig")
+home_gitconfig = os.path.join(home, ".gitconfig")
 
-install_nvm() {
-    local nvm_dir="$HOME/.nvm"
-    local nvm_script="$nvm_dir/nvm.sh"
-    local nvm_version="v25.8.2"
+os.makedirs(os.path.dirname(target), exist_ok=True)
+if os.path.exists(target):
+    os.remove(target)
 
-    if [ ! -s "$nvm_script" ]; then
-        echo "Installing nvm $nvm_version..."
-        curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$nvm_version/install.sh" | bash
+with open(csv_path, newline="", encoding="utf-8") as f:
+    reader = csv.reader(f, skipinitialspace=True)
+    header = [h.strip().strip('"') for h in next(reader)]
+    k_idx, v_idx, e_idx = header.index("key"), header.index("value"), header.index("env")
+    applied = 0
+    for row in reader:
+        if not row:
+            continue
+        key = row[k_idx].strip()
+        val = row[v_idx].strip()
+        env = row[e_idx].strip()
+        if env and env != "WSL":
+            continue
+        val = val.replace("$HOME", home)
+        subprocess.run(["git", "config", "--file", target, key, val], check=True)
+        applied += 1
+
+target_posix = target.replace("\\", "/")
+res = subprocess.run(["git", "config", "--file", home_gitconfig, "--get", "include.path"], capture_output=True, text=True)
+if res.stdout.strip() != target_posix:
+    subprocess.run(["git", "config", "--file", home_gitconfig, "include.path", target_posix], check=True)
+
+print(f"Generated {target} for WSL ({applied} settings applied)")
+print(f"Included from {home_gitconfig}")
+EOF
     else
-        echo "nvm already installed; skipping download."
+        echo "Warning: neither pwsh nor python3 is available to generate git config." >&2
+        return 1
     fi
-
-    if [ -s "$nvm_script" ]; then
-        export NVM_DIR="$nvm_dir"
-        # shellcheck source=/dev/null
-        . "$nvm_script"
-    else
-        echo "nvm installation failed; $nvm_script not found." >&2
-        exit 1
-    fi
-}
-
-install_latest_node_with_nvm() {
-    if ! command -v nvm >/dev/null 2>&1; then
-        echo "nvm command not found. Did install_nvm run?" >&2
-        exit 1
-    fi
-
-    echo "Installing latest Node.js release via nvm..."
-    if nvm ls node >/dev/null 2>&1; then
-        nvm install node --reinstall-packages-from=node
-    else
-        nvm install node
-    fi
-    nvm alias default node
-    nvm use node >/dev/null
-    echo "Active Node.js version: $(node --version)"
 }
 
 echo "Updating apt repositories and installing packages..."
 sudo apt-get update
+sudo apt-get install -y git neovim tmux zsh
 
-core_packages=(
-    build-essential
-    curl
-    git
-    neovim
-    screen
-    software-properties-common
-    tmux
-    zsh
-)
-
-extra_packages=(
-    bat
-    fd-find
-    fzf
-    jq
-    python3
-    python3-pip
-    ripgrep
-    universal-ctags
-    unzip
-    wget
-    yq
-    eza
-)
-
-filter_available_packages "${core_packages[@]}"
-sudo apt-get install -y "${FILTERED_PACKAGES[@]}"
-
-filter_available_packages "${extra_packages[@]}"
-if [ "${#FILTERED_PACKAGES[@]}" -gt 0 ]; then
-    echo "Installing additional CLI packages..."
-    sudo apt-get install -y "${FILTERED_PACKAGES[@]}"
-fi
-
-if [ "${#MISSING_PACKAGES[@]}" -gt 0 ]; then
-    echo "Skipping packages not available from the current apt sources: ${MISSING_PACKAGES[*]}"
-fi
-
-install_nvm
-install_latest_node_with_nvm
-
-zsh_path="$(command -v zsh)"
-current_shell="$(getent passwd "$USER" | cut -d: -f7)"
-
-if [ "$current_shell" != "$zsh_path" ]; then
-    echo "Changing default shell to zsh..."
-    chsh -s "$zsh_path" || echo "Failed to change shell. You may need to run 'chsh -s $zsh_path' manually."
+if command -v zsh >/dev/null 2>&1; then
+    zsh_path="$(command -v zsh)"
+    current_shell="$(getent passwd "$USER" | cut -d: -f7)"
+    if [ "$current_shell" != "$zsh_path" ]; then
+        echo "Changing default shell to zsh..."
+        chsh -s "$zsh_path" || echo "Failed to change shell. You may need to run 'chsh -s $zsh_path' manually."
+    fi
 fi
 
 echo "Setting up dotfiles from common/..."
@@ -192,6 +151,7 @@ link_file "$DOTFILES_DIR/zsh/.zprofile" "$HOME/.zprofile"
 link_file "$DOTFILES_DIR/tmux/.tmux.conf" "$HOME/.tmux.conf"
 link_file "$DOTFILES_DIR/screen/.screenrc" "$HOME/.screenrc"
 link_file "$DOTFILES_DIR/git/.gitignore_common" "$HOME/.gitignore_common"
+link_file "$DOTFILES_DIR/git/.gitignore_common" "$HOME/.gitignore-global"
 link_file "$DOTFILES_DIR/git/.gitignore_csharp" "$HOME/.gitignore_csharp"
 link_file "$DOTFILES_DIR/git/.gitignore_nodejs" "$HOME/.gitignore_nodejs"
 link_file "$DOTFILES_DIR/git/.gitignore_python" "$HOME/.gitignore_python"
@@ -205,9 +165,9 @@ link_file "$DOTFILES_DIR/mgba" "$HOME/.config/mgba"
 
 link_file "$DOTFILES_DIR/nuget/nuget.config" "$HOME/.nuget/NuGet/NuGet.Config"
 
+install_gitconfig
+
 echo "=========================================="
 echo "Bootstrap complete!"
-echo "Note: ~/.gitconfig is no longer linked from this repo."
-echo "On WSL, generate it with: pwsh \"$SCRIPT_DIR/common/git/bootstrap_gitconfig.ps1\" -Platform WSL"
 echo "Please restart your terminal or log out and log back in for shell changes (like Zsh) to take effect."
 echo "=========================================="
