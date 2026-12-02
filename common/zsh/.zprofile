@@ -14,8 +14,10 @@ typeset -U path
 
 # 2. Define your custom paths
 paths_to_add=(
+  "$HOME/.local/bin"
   "$HOME/.dotnet/tools"
   "$HOME/.opencode/bin"
+  "$HOME/.grok/bin"
   "$HOME/Projects/llmchat/bin"
   "/usr/local/microsoft/powershell/7"
 )
@@ -27,18 +29,22 @@ done
 
 unset paths_to_add
 
-# Load extended stuff if the file exists
-if [[ -f "$HOME/.zprofile.local" ]]; then
-  source "$HOME/.zprofile.local"
-fi
-
-# Load secrets if the file exists
-if [[ -f "$HOME/.zprofile.secrets" ]]; then
-  source "$HOME/.zprofile.secrets"
-fi
-
 # Deduplicate PATH for non-login shells that inherit a PATH already modified by .zprofile
 typeset -U path; path=($path);
+
+paths_to_source=(
+  ".profile"
+  ".profile.local"
+  ".profile.secrets"
+  ".zprofile.local"
+  ".zprofile.secrets"
+)
+# Load other available profiles
+for profile in $paths_to_source; do
+  [ -f "$HOME/$profile" ] && source "$HOME/$profile"
+done
+
+unset paths_to_source profile
 
 export EDITOR=nvim
 export NVM_DIR="$HOME/.nvm"

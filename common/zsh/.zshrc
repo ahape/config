@@ -25,6 +25,7 @@ alias py="python3"
 #
 # zsh 5.9 (arm64-apple-darwin)
 #
+[[ -d "$HOME/.grok/completions/zsh" ]] && fpath=("$HOME/.grok/completions/zsh" $fpath)
 autoload -Uz compinit && compinit
 # Support for auto-completing `echo *oob<TAB>` to `echo FooBar`
 zstyle ':completion:*' completer _expand _complete _match _ignored
