@@ -63,3 +63,5 @@ export NVM_DIR="$HOME/.nvm"
 #    echo -ne "\ek${1%% *}\e\\"
 #  }
 #fi
+
+export PATH="$HOME/.local/bin:$PATH"
