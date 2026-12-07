@@ -93,7 +93,6 @@
                 "colorScheme": "SleepyHollow",
                 "commandline": "pwsh.exe -NoExit -NoLogo -File C:/Users/AlanHape/source/repos/config/windows/terminal/PowershellProfile.ps1",
                 "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
-                "hidden": true,
                 "name": "Prompt1",
                 "opacity": 100,
                 "useAcrylic": false
@@ -103,14 +102,6 @@
                 "commandline": "pwsh.exe -NoExit -NoLogo -File C:/Users/AlanHape/source/repos/config/windows/terminal/PowershellProfile.ps1",
                 "guid": "{e6adca5d-c09a-46f4-9d1b-1cbab76ff385}",
                 "name": "Prompt2"
-            },
-            {
-                "colorScheme": "Ubuntu (modified)",
-                "guid": "{75b75a24-dd19-529d-bbf8-c3a74f8d232f}",
-                "hidden": false,
-                "name": "Ubuntu",
-                "pathTranslationStyle": "wsl",
-                "source": "Microsoft.WSL"
             },
             {
                 "colorScheme": "Japanesque",
@@ -171,6 +162,48 @@
                 "commandline": "pwsh.exe -NoExit -NoLogo -File C:/Users/AlanHape/source/repos/config/windows/terminal/PowershellProfile.ps1",
                 "guid": "{e6c16b2c-1d81-4457-9291-6bc2eb43f25b}",
                 "name": "Random-Rose Pine-900"
+            },
+            {
+                "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
+                "name": "PowerShell",
+                "source": "Windows.Terminal.PowershellCore"
+            },
+            {
+                "guid": "{ad8cd449-6a57-5a5e-bfda-38fc67ca9247}",
+                "name": "Developer Command Prompt for VS 18",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{ff364509-d744-5140-94ea-a506b4468322}",
+                "name": "Developer PowerShell for VS 18",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{b6fcc012-56da-56a2-b132-6d96c46ed90b}",
+                "name": "Developer Command Prompt for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{39e3397d-bd1a-56b9-b1b8-e85a2db3d04a}",
+                "name": "Developer PowerShell for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{491c0580-5187-5ba5-84ca-c12bd62ac8fb}",
+                "name": "Developer Command Prompt for VS 18",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{0f1170bd-4bd4-5f1a-8f4c-32db8be7da3a}",
+                "name": "Developer PowerShell for VS 18",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "colorScheme": "Ubuntu (modified)",
+                "guid": "{75b75a24-dd19-529d-bbf8-c3a74f8d232f}",
+                "name": "Ubuntu",
+                "pathTranslationStyle": "wsl",
+                "source": "Microsoft.WSL"
             }
         ]
     },

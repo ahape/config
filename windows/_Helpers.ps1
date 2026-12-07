@@ -99,7 +99,7 @@ function Rotate-DefaultProfile {
     return
   }
 
-  $profiles = @($settings.profiles.list | Where-Object { -not $_.hidden -and $_.source -ne 'Microsoft.WSL' })
+  $profiles = @($settings.profiles.list | Where-Object { -not $_.hidden -and $_.commandLine })
   if ($profiles.Count -lt 2) { return }
 
   $idx = -1
