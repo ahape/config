@@ -1,0 +1,41 @@
+# Interactive settings shared by bash and zsh. Not sourced from .profile.
+
+if ls --color >/dev/null 2>&1; then
+  alias ls="ls --color"
+  alias dir="ls -l --color"
+else
+  alias ls="ls -G"
+  alias dir="ls -l -G"
+fi
+
+if [ -x /usr/bin/dircolors ]; then
+  if [ -r "$HOME/.dircolors" ]; then
+    eval "$(dircolors -b "$HOME/.dircolors")"
+  else
+    eval "$(dircolors -b)"
+  fi
+  alias grep="grep --color=auto"
+  alias fgrep="fgrep --color=auto"
+  alias egrep="egrep --color=auto"
+fi
+
+alias ll="ls -alF"
+alias la="ls -A"
+alias l="ls -CF"
+alias py="python3"
+
+if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
+  alias bat="batcat"
+fi
+
+if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
+  alias fd="fdfind"
+fi
+
+if [ -x /usr/bin/lesspipe ]; then
+  eval "$(SHELL=/bin/sh lesspipe)"
+fi
+
+if [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]; then
+  . "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+fi

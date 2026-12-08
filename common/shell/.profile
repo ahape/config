@@ -1,0 +1,47 @@
+# Login environment for sh, bash, and zsh. Must stay valid for dash.
+# Interactive settings live in .commonrc. Do not source rc files from here.
+
+if [ -n "${DOTFILES_PROFILE_LOADED:-}" ]; then
+  return 0
+fi
+export DOTFILES_PROFILE_LOADED=1
+
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
+# Insert at the front of PATH. Skip directories that are missing or already listed.
+prepend_path() {
+  [ -d "$1" ] || return 0
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) PATH="$1:$PATH" ;;
+  esac
+}
+
+# Last existing directory ends up first.
+prepend_path "/usr/local/microsoft/powershell/7"
+prepend_path "$HOME/Projects/llmchat/bin"
+prepend_path "$HOME/.grok/bin"
+prepend_path "$HOME/.opencode/bin"
+prepend_path "$HOME/.dotnet/tools"
+prepend_path "$HOME/.dotnet"
+prepend_path "$HOME/.local/bin"
+prepend_path "$HOME/bin"
+unset -f prepend_path
+export PATH
+
+export EDITOR=nvim
+export NVM_DIR="$HOME/.nvm"
+export DOTNET_ROOT="$HOME/.dotnet"
+
+if [ -f "$HOME/.profile.local" ]; then
+  . "$HOME/.profile.local"
+fi
+if [ -f "$HOME/.profile.secrets" ]; then
+  . "$HOME/.profile.secrets"
+fi
