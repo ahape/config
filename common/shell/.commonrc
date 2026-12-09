@@ -36,6 +36,44 @@ if [ -x /usr/bin/lesspipe ]; then
   eval "$(SHELL=/bin/sh lesspipe)"
 fi
 
+# nvm.sh costs about 335 ms to source, so load it lazily. Put the default
+# Node bin dir on PATH directly and source nvm.sh only when `nvm` runs.
 if [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]; then
-  . "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+  _nvm_dir="${NVM_DIR:-$HOME/.nvm}"
+  _nvm_alias_name="default"
+  _nvm_node_bin=""
+  _nvm_hops=0
+  # Follow the alias chain (default -> lts/* -> lts/lithium -> v26.14.0).
+  # The alias path stays quoted so a value like `lts/*` reads the literal
+  # file named `*` instead of glob-expanding.
+  while [ "$_nvm_hops" -lt 5 ]; do
+    _nvm_hops=$((_nvm_hops + 1))
+    case "$_nvm_alias_name" in
+      v*) _nvm_node_bin="$_nvm_dir/versions/node/$_nvm_alias_name/bin"; break ;;
+    esac
+    [ -f "$_nvm_dir/alias/$_nvm_alias_name" ] || break
+    _nvm_alias_name=$(cat "$_nvm_dir/alias/$_nvm_alias_name")
+  done
+  # Alias did not resolve to an installed version: use the newest installed.
+  if [ ! -d "$_nvm_node_bin" ] && [ -d "$_nvm_dir/versions/node" ]; then
+    _nvm_node_bin=$(find "$_nvm_dir/versions/node" -mindepth 2 -maxdepth 2 -name bin -type d 2>/dev/null | sort | tail -n 1)
+  fi
+  if [ -d "$_nvm_node_bin" ]; then
+    case ":$PATH:" in
+      *":$_nvm_node_bin:"*) ;;
+      *) PATH="$_nvm_node_bin:$PATH" ;;
+    esac
+    export PATH
+  fi
+  unset _nvm_dir _nvm_alias_name _nvm_node_bin _nvm_hops 2>/dev/null
+
+  nvm() {
+    if [ -n "${ZSH_VERSION:-}" ]; then
+      unfunction nvm
+    else
+      unset -f nvm
+    fi
+    . "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+    nvm "$@"
+  }
 fi

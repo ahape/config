@@ -61,5 +61,6 @@ link_file "$DOTFILES_DIR/shell/.bashrc" "$HOME/.bashrc"
 link_file "$DOTFILES_DIR/shell/.commonrc" "$HOME/.commonrc"
 link_file "$DOTFILES_DIR/zsh/.zshrc" "$HOME/.zshrc"
 link_file "$DOTFILES_DIR/zsh/.zprofile" "$HOME/.zprofile"
+link_file "$DOTFILES_DIR/zsh/.zshenv" "$HOME/.zshenv"
 
 echo "Shell links are in place. Open a new terminal to load them."
