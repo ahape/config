@@ -38,6 +38,13 @@ export PATH
 export EDITOR=nvim
 export NVM_DIR="$HOME/.nvm"
 export DOTNET_ROOT="$HOME/.dotnet"
+# Tells SSH tools in this shell where to find the SSH agent.
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/openssh_agent"
+# NOTE ^^^
+# For fresh WSL envs, run the one-time command
+# ```systemctl --user enable --now ssh-agent.socket```
+# so that systemd creates that socket on every login and starts
+# ssh-agent.service on first use.
 
 if [ -f "$HOME/.profile.local" ]; then
   . "$HOME/.profile.local"
