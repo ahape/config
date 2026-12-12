@@ -14,6 +14,25 @@ if has('win32')
   set shellpipe=>%s\ 2>&1
 endif
 
+" WSL: send + and * straight to the Windows clipboard via clip.exe.
+" The default provider picks xclip here (WSLg sets DISPLAY): "+y goes to
+" the X clipboard but "*y goes to the X primary selection, which Windows
+" apps never read. Paste via PowerShell, LF-normalized to avoid ^M.
+if has('wsl')
+  let g:clipboard = {
+        \ 'name': 'windows-clip',
+        \ 'copy': {
+        \   '+': ['/mnt/c/Windows/System32/clip.exe'],
+        \   '*': ['/mnt/c/Windows/System32/clip.exe'],
+        \ },
+        \ 'paste': {
+        \   '+': ['/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', '-NoProfile', '-NoLogo', '-Command', '[Console]::Out.Write(((Get-Clipboard -Raw) -replace "`r`n","`n"))'],
+        \   '*': ['/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', '-NoProfile', '-NoLogo', '-Command', '[Console]::Out.Write(((Get-Clipboard -Raw) -replace "`r`n","`n"))'],
+        \ },
+        \ 'cache_enabled': 0,
+        \ }
+endif
+
 set number expandtab autoindent smartcase ignorecase
 
 " Search related
