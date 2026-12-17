@@ -16,7 +16,7 @@ augroup FileTypeSettings
   autocmd!
   autocmd FileType cs,csx setlocal sw=4 ts=4
   autocmd FileType rst setlocal ts=3 sw=3
-  autocmd FileType text setlocal tw=80 ts=2 sw=2
+  autocmd FileType text setlocal ts=2 sw=2
   if match(getcwd(), 'projects\C') >= 0
     autocmd FileType javascript,typescript,html,css setlocal sw=4 ts=4
   endif

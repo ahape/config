@@ -46,6 +46,14 @@ export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/openssh_agent"
 # so that systemd creates that socket on every login and starts
 # ssh-agent.service on first use.
 
+# WSL has no Linux browser handler by default. Hand URLs to the Windows
+# default browser instead: gh and xdg-open both honor $BROWSER.
+# explorer.exe opens URLs too but exits 1 on success, which callers such
+# as gh report as failure, so use rundll32's URL handler (exits 0).
+if [ -z "${BROWSER:-}" ] && [ -n "${WSL_DISTRO_NAME:-}" ] && [ -x /mnt/c/Windows/System32/rundll32.exe ]; then
+  export BROWSER="/mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler"
+fi
+
 if [ -f "$HOME/.profile.local" ]; then
   . "$HOME/.profile.local"
 fi

@@ -129,7 +129,7 @@ EOF
 
 echo "Updating apt repositories and installing packages..."
 sudo apt-get update
-sudo apt-get install -y git neovim tmux zsh
+sudo apt-get install -y git neovim tmux zsh xdg-utils
 
 if command -v zsh >/dev/null 2>&1; then
     zsh_path="$(command -v zsh)"
