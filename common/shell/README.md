@@ -26,7 +26,7 @@ flowchart TD
   profile --> secrets[".profile.secrets"]
 ```
 
-- `.profile` is POSIX. It sets PATH, Homebrew, `EDITOR`, `NVM_DIR`, `DOTNET_ROOT`, and on WSL `$BROWSER` (Windows `rundll32` URL handler, since WSL has no Linux browser handler), then sources `~/.profile.local` and `~/.profile.secrets` when those files exist.
+- `.profile` is POSIX. It sets PATH, Homebrew, `EDITOR`, `NVM_DIR`, `DOTNET_ROOT`, and on WSL `$BROWSER` (`browse.sh`, which opens files and URLs in the Windows default browser), then sources `~/.profile.local` and `~/.profile.secrets` when those files exist.
 - `.commonrc` is bash and zsh only: aliases, `dircolors`, `lesspipe`, and `nvm.sh`.
 - `.bash_profile` sources `.profile`, then `.bashrc`. `.bashrc` holds bash history, the prompt, and bash completion.
 - `.zprofile` and `.zshrc` live in `common/zsh/`. They keep zsh path deduping, completion, and history.

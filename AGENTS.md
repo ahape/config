@@ -4,10 +4,10 @@ Personal dotfiles and configuration repo for cross-platform use (macOS, Linux, W
 
 ## Repository Layout
 
-- **`common/`** -- Cross-platform configs (shell, zsh, tmux, screen, nvim, git, editorconfig, nuget, mgba). These get symlinked into `$HOME` by `bootstrap_ubuntu.sh`. `common/shell/` holds the shared `.profile`, `.bash_profile`, `.bashrc`, and `.commonrc`. `patch_shell_env_links.sh` links just those shell files.
-- **`osx/`** -- macOS-specific configs: Homebrew `Brewfile`, Rectangle window manager, application list.
-- **`windows/`** -- Windows-specific configs: PowerShell profiles, Windows Terminal settings, helper scripts, winget install scripts (personal and Brightmetrics), SharpKeys (Caps Lock remapped to Ctrl).
-- **`bootstrap_ubuntu.sh`** -- Bootstrap installer for Ubuntu/WSL. Installs core CLI tools (git, neovim, tmux, zsh, xdg-utils), links files from `common/` into the appropriate `$HOME` locations (backing up existing files), and configures git.
+- **`common/`** -- Cross-platform configs (shell, zsh, tmux, screen, nvim, git, editorconfig, nuget, mgba). These get symlinked into `$HOME` by `windows/wsl/bootstrap_ubuntu.sh`. `common/shell/` holds the shared `.profile`, `.bash_profile`, `.bashrc`, and `.commonrc`. `patch_shell_env_links.sh` links just those shell files.
+- **`macOS/`** -- macOS-specific configs: Homebrew `Brewfile`, Rectangle window manager, application list.
+- **`windows/`** -- Windows-specific configs: PowerShell profiles, Windows Terminal settings, helper scripts, winget install scripts (personal and Brightmetrics), SharpKeys (Caps Lock remapped to Ctrl), and WSL setup.
+- **`windows/wsl/`** -- Ubuntu/WSL bootstrap installer and Windows browser helper. The installer installs core CLI tools (git, neovim, tmux, zsh, xdg-utils), links files into the appropriate `$HOME` locations (backing up existing files), and configures git.
 - **`common/git/bootstrap_gitconfig.ps1`** -- Generates `~/.config/git/generated.gitconfig` and points `~/.gitconfig` at it. Required `-Platform` is `Mac`, `Windows`, or `WSL`. Settings live in `common/git/config-settings.csv` (`key`, `value`, `env`; empty `env` is common to all platforms).
 
 ## Architecture Notes

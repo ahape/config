@@ -5,7 +5,8 @@ set -euo pipefail
 echo "Starting Ubuntu Bootstrap..."
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DOTFILES_DIR="$SCRIPT_DIR/common"
+REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+DOTFILES_DIR="$REPO_DIR/common"
 
 if [ ! -d "$DOTFILES_DIR" ]; then
     echo "Could not find dotfiles directory: $DOTFILES_DIR" >&2
@@ -171,7 +172,7 @@ link_file "$DOTFILES_DIR/mgba" "$HOME/.config/mgba"
 link_file "$DOTFILES_DIR/nuget/nuget.config" "$HOME/.nuget/NuGet/NuGet.Config"
 
 mkdir -p "$HOME/.local/bin"
-link_file "$DOTFILES_DIR/bin/browse.sh" "$HOME/.local/bin/browse.sh"
+link_file "$SCRIPT_DIR/bin/browse.sh" "$HOME/.local/bin/browse.sh"
 
 install_gitconfig
 
