@@ -170,6 +170,9 @@ link_file "$DOTFILES_DIR/mgba" "$HOME/.config/mgba"
 
 link_file "$DOTFILES_DIR/nuget/nuget.config" "$HOME/.nuget/NuGet/NuGet.Config"
 
+mkdir -p "$HOME/.local/bin"
+link_file "$DOTFILES_DIR/bin/browse.sh" "$HOME/.local/bin/browse.sh"
+
 install_gitconfig
 
 echo "=========================================="
